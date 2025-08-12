@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실수와 변명 퀴즈</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .quiz-container {
+            width: 100%;
+            max-width: 700px;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .question {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #34495e;
+        }
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        .option {
+            margin: 10px 0;
+            padding: 12px 15px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            position: relative;
+        }
+        .option:hover {
+            background-color: #dfe6e9;
+            transform: translateY(-2px);
+        }
+        .option.correct {
+            background-color: #2ecc71;
+            color: white;
+            animation: pulse-correct 0.5s ease-in-out;
+        }
+        .option.incorrect {
+            background-color: #e74c3c;
+            color: white;
+            animation: shake 0.5s ease-in-out;
+        }
+        .result-message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .result-message.correct {
+            color: #2ecc71;
+        }
+        .result-message.incorrect {
+            color: #e74c3c;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 30px;
+            font-size: 1.1em;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+        }
+        .feedback p {
+            margin: 0;
+        }
+        .quiz-summary {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        @keyframes pulse-correct {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>실수와 변명 퀴즈</h1>
+        <div id="quiz-body">
+            </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "오늘이 시험 날인 줄 모르고 학교에 안 갔어요. 날짜를 잘못 알았을 때 사용하는 단어는 무엇인가요?",
+                options: ["착각했다", "깜빡했다", "일부러 그랬다", "화해했다"],
+                answer: "착각했다"
+            },
+            {
+                question: "친구가 “어제 왜 전화 안 받았어?”라고 물었을 때, “어제 드라마를 ________ 전화를 못 받았어.”라고 대답했습니다. 빈칸에 들어갈 가장 알맞은 문법 표현은 무엇인가요?",
+                options: ["보느라고", "보는 대신에", "볼걸 그랬다", "볼 수밖에 없었다"],
+                answer: "보느라고"
+            },
+            {
+                question: "시험을 잘 못 봐서 속상해요. 어젯밤에 게임을 하지 말고 공부를 더 했어야 했는데. 이 아쉬움을 표현하는 가장 적절한 말은 무엇일까요?",
+                options: ["공부를 더 할걸 그랬다.", "공부를 더 하느라고.", "공부를 더 하는 대신에.", "공부를 더 할 수밖에 없었다."],
+                answer: "공부를 더 할걸 그랬다."
+            },
+            {
+                question: "친구가 빌려준 책에 실수로 커피를 쏟았습니다. 이때 친구에게 어떻게 말하는 것이 가장 책임감 있는 태도일까요?",
+                options: ["미안해, 내가 책임을 지고 새 책을 사 줄게.", "원래 책이 좀 젖어 있었던 것 같아.", "커피를 쏟을 수밖에 없었어.", "커피를 쏟을걸 그랬어."],
+                answer: "미안해, 내가 책임을 지고 새 책을 사 줄게."
+            },
+            {
+                question: "친구가 약속 장소에 늦게 나타나서 “왜 늦었어?”라고 묻자, “차가 너무 막혀서 늦었어.”라고 말했습니다. 이것은 무엇에 해당할까요?",
+                options: ["변명", "화해", "책임", "착각"],
+                answer: "변명"
+            },
+            {
+                question: "동생의 과자를 몰래 먹고, 동생이 찾을 때 모르는 척했습니다. 이런 행동을 나타내는 관용 표현은 무엇인가요?",
+                options: ["시치미를 떼다", "잘못을 인정하다", "책임을 지다", "발등에 불이 떨어지다"],
+                answer: "시치미를 떼다"
+            },
+            {
+                question: "친구가 “요리하기 귀찮은데 우리 그냥 시켜 먹을까?”라고 제안했습니다. ‘요리하는 것’을 안 하고 ‘시켜 먹는 것’을 선택할 때 알맞은 표현은 무엇인가요?",
+                options: ["요리하는 대신에 시켜 먹자.", "요리하느라고 시켜 먹자.", "요리할걸 그랬다.", "요리할 수밖에 없다."],
+                answer: "요리하는 대신에 시켜 먹자."
+            },
+            {
+                question": "오늘 중요한 약속이 있는데 늦잠을 잤습니다. 택시를 타지 않으면 지각할 것이 확실합니다. 이 상황을 가장 잘 표현한 말은 무엇인가요?",
+                options: ["택시를 탈 수밖에 없다.", "택시를 타는 대신에.", "택시를 탈걸 그랬다.", "택시를 타느라고."],
+                answer: "택시를 탈 수밖에 없다."
+            },
+            {
+                question": "어제 친구와 싸운 것이 마음에 걸립니다. 먼저 사과하고 싶을 때, 어떤 행동을 하는 것이 좋을까요?",
+                options: ["화해를 시도한다.", "변명을 준비한다.", "일부러 연락을 피한다.", "책임을 전가한다."],
+                answer: "화해를 시도한다."
+            },
+            {
+                question": "친구가 “오늘 모임에 왜 안 왔어?”라고 물었을 때, 사실은 집에서 잠을 잤지만 “갑자기 급한 일이 생겼어.”라고 말했습니다. 이것은 무엇에 해당하나요?",
+                options: ["거짓말과 변명", "솔직한 인정", "책임감 있는 태도", "성공적인 화해"],
+                answer: "거짓말과 변명"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const quizBody = document.getElementById('quiz-body');
+
+        function loadQuestion() {
+            if (currentQuestionIndex < quizData.length) {
+                const q = quizData[currentQuestionIndex];
+                quizBody.innerHTML = `
+                    <div class="question">${currentQuestionIndex + 1}. ${q.question}</div>
+                    <ul class="options">
+                        ${q.options.map((option, index) =>
+                            `<li class="option" data-answer="${option}">${option}</li>`
+                        ).join('')}
+                    </ul>
+                    <button id="next-button" style="display:none;">다음 문제</button>
+                `;
+                document.querySelectorAll('.option').forEach(option => {
+                    option.addEventListener('click', checkAnswer);
+                });
+            } else {
+                showResults();
+            }
+        }
+
+        function checkAnswer(event) {
+            const selectedOption = event.target;
+            const userAnswer = selectedOption.getAttribute('data-answer');
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+
+            document.querySelectorAll('.option').forEach(option => {
+                option.removeEventListener('click', checkAnswer);
+                if (option.getAttribute('data-answer') === correctAnswer) {
+                    option.classList.add('correct');
+                }
+                if (option.getAttribute('data-answer') === userAnswer && userAnswer !== correctAnswer) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            if (userAnswer === correctAnswer) {
+                score++;
+            }
+
+            const nextButton = document.getElementById('next-button');
+            nextButton.style.display = 'block';
+            nextButton.addEventListener('click', () => {
+                currentQuestionIndex++;
+                loadQuestion();
+            });
+        }
+
+        function showResults() {
+            quizBody.innerHTML = `
+                <div class="quiz-summary">
+                    퀴즈가 끝났습니다!
+                </div>
+                <div class="feedback">
+                    <p>총 10문제 중 **${score}**문제를 맞히셨습니다.</p>
+                </div>
+                <button onclick="window.location.reload()">다시 시작하기</button>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadQuestion);
+    </script>
+</body>
+</html>
